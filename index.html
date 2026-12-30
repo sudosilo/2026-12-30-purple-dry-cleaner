@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PURPLE PHONE EDIT : Dry Cleaner v1.0 -->
+<!-- PURPLE PHONE EDIT : Dry Cleaner v1.1 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -89,7 +89,7 @@ button:focus-visible,.tick:focus-visible,.bin:focus-visible{outline:3px solid va
 .bin small{font-size:12px;font-weight:800;display:block}
 .bin.hot{transform:scale(1.05);background:#fff3bf}
 .foot .drumb{flex:0 0 112px;width:112px;padding:10px 6px;font-size:16px}
-.over{position:absolute;inset:0;background:#f7f1ffF7;z-index:10000;display:flex;flex-direction:column;gap:10px;padding:12px 16px;overflow:auto}
+.over{position:absolute;inset:0;background:#f7f1ff;z-index:10000;display:flex;flex-direction:column;gap:10px;padding:12px 16px;overflow:auto}
 .over .pola{max-width:min(420px,58vh);margin:0 auto}
 .bagrow{display:flex;flex-wrap:wrap;gap:6px}.bagrow button{width:62px;height:62px;padding:4px;background:#fff;border:2px solid #d8cfe6;border-radius:8px}
 /* questions */
@@ -105,6 +105,11 @@ button:focus-visible,.tick:focus-visible,.bin:focus-visible{outline:3px solid va
 .slot.hot{background:#fff3bf;transform:scale(1.05)}
 .thr{margin:8px 14px 0;background:var(--paper);border:4px solid #a3660a;border-radius:8px 8px 20px 20px;text-align:center;padding:9px;min-height:84px}.thr.hot{background:#fff3bf}
 .thr b{display:block;font-size:18px;font-weight:900}
+/* photo as proof */
+.over.pf{gap:7px}.over.pf .pola{max-width:min(420px,40vh)}.over.pf .pola.list{max-width:380px}
+@media (max-height:680px){.opts{gap:8px;padding-bottom:10px}.opts .go{min-height:44px;padding:9px 13px}.ask .card{padding:9px 13px}.ask{padding-top:8px}}
+.pola .mk{outline:4px solid var(--bad);outline-offset:-1px;border-radius:50%}.pola.list .mk{outline-width:3px;border-radius:9px;font-weight:900}
+.back{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px}.back>div{aspect-ratio:1;padding:4px;background:#fff;border:2px solid #d8cfe6;border-radius:8px}.back .no{border:3px solid var(--bad);background:#fbdadc}
 /* pickup */
 .res{flex:1;min-height:0;overflow:auto;background:var(--paper);border-top:9px solid #b98a5e;padding:12px 14px}
 .its{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
@@ -246,10 +251,10 @@ function makeDay(){
 
 /* ---------- pictures of clothes ---------- */
 const cols=n=>n<=4?2:n<=9?3:4;
-function ticket(o){
- const it=o.shot;
- return o.list?`<div class="pola list"><div class="pic">${it.map(i=>`<span>${name(i)}</span>`).join('')}</div><div class="cap" style="color:${o.c}"><span>${lab(o)}</span><span>${it.length} items</span></div></div>`
- :`<div class="pola"><div class="pic" style="grid-template-columns:repeat(${cols(it.length)},1fr)">${it.map((i,n)=>`<div style="transform:rotate(${(n*37%13)-6}deg)">${draw(i)}</div>`).join('')}</div><div class="cap" style="color:${o.c}"><span>${lab(o)}</span><span>${it.length} items</span></div></div>`}
+function ticket(o,mark){
+ const it=o.shot,mk=i=>mark&&i.t!=='coins'&&key(i)===key(mark)?' class="mk"':'';
+ return o.list?`<div class="pola list"><div class="pic">${it.map(i=>`<span${mk(i)}>${name(i)}</span>`).join('')}</div><div class="cap" style="color:${o.c}"><span>${lab(o)}</span><span>${it.length} items</span></div></div>`
+ :`<div class="pola"><div class="pic" style="grid-template-columns:repeat(${cols(it.length)},1fr)">${it.map((i,n)=>`<div${mk(i)} style="transform:rotate(${(n*37%13)-6}deg)">${draw(i)}</div>`).join('')}</div><div class="cap" style="color:${o.c}"><span>${lab(o)}</span><span>${it.length} items</span></div></div>`}
 
 /* ---------- screens ---------- */
 function title(){
@@ -368,10 +373,16 @@ function sockTime(){
  tap('#a',()=>{need.forEach(({i})=>{if(i.fill)G.socks=G.socks.filter(k=>k!==i.fill)});S.ok();go()})}
 
 /* ---------- arguing ---------- */
-function argue(o,line,opts,cb){let m=1;opts=shuf(opts);const who=o.who||'No. '+o.num;
+// PURPLE PHONE EDIT : pull out the drop off photo, next to what was handed back
+function proof(o,mark,line,btn,f){const v=document.createElement('div');v.className='over pf';
+ v.innerHTML=`${line?`<div class="say" style="margin:0;flex:none">${line}</div>`:''}${ticket(o,mark)}<p class="note">What you handed back.${o.bag.some(i=>i.o!==o.id||i.pinked)?` Red is not in the ${o.list?'list':'photo'}.`:''}</p><div class="back">${o.bag.map(i=>`<div class="${i.o!==o.id||i.pinked?'no':''}" style="position:relative" title="${name(i)}">${draw({...i,out:false,bulge:false})}${i.fill?`<div style="position:absolute;inset:4px;padding:0;border:0;background:none;transform:translateX(26%)">${draw({t:'socks',...i.fill,half:true})}</div>`:''}</div>`).join('')}</div><button class="go" id="x" style="margin-top:auto;flex:none;position:sticky;bottom:4px">${btn}</button>`;
+ $('#x',v).onclick=()=>{v.remove();f&&f()};S.snap();stage.append(v)}
+function argue(o,line,opts,cb,ph){let m=1;opts=shuf(opts);const who=o.who||'No. '+o.num;
  const end=(t,x)=>{screen(`<div class="who"><div class="body">${person(o,x.star?'bad':'')}</div><div class="say">${t}</div></div><div class="ask"><div class="card"><h2>${x.head}</h2><p>${x.fee?`It cost you $${x.fee}.`:'It cost you nothing.'} You argued for ${m} minute${m>1?'s':''}.</p></div></div><div class="foot push"><button class="go" id="a">Next</button></div>`);x.star?S.bad():S.ok();tap('#a',()=>cb(x))};
- const show=()=>{screen(`<div class="who"><div class="body">${person(o,'bad')}</div><div class="say">${line}</div></div><div class="ask"><div class="card"><h2>Arguing with ${who}, minute ${m} of 5</h2><div class="mins" style="margin-top:9px">${[1,2,3,4,5].map(k=>`<i class="${k<=m?'f':''}"></i>`).join('')}</div></div></div><div class="opts push">${opts.map((q,i)=>`<button class="go alt" data-i="${i}">${q.t}</button>`).join('')}</div>`);
-  $$('.opts .go').forEach(b=>b.onclick=()=>{const q=opts[+b.dataset.i];
+ const show=()=>{screen(`<div class="who"><div class="body">${person(o,'bad')}</div><div class="say">${line}</div></div><div class="ask"><div class="card"><h2>Arguing with ${who}, minute ${m} of 5</h2><div class="mins" style="margin-top:9px">${[1,2,3,4,5].map(k=>`<i class="${k<=m?'f':''}"></i>`).join('')}</div></div></div><div class="opts push">${opts.map((q,i)=>`<button class="go alt" data-i="${i}">${q.t}</button>`).join('')}${ph?`<button class="go" id="ph">Look at this ${o.list?'list I wrote':'photo I took'}.</button>`:''}</div>`);
+  tap('#ph',()=>{const p=ph;ph=null;if(p.win)return proof(o,p.i,p.r,'Case closed',()=>end(p.r,{fee:0,star:false,head:'The '+(o.list?'list':'photo')+' saved you'}));
+   m=Math.min(4,m+1);line=p.r;opts=opts.filter(z=>!z.dead);proof(o,p.i,p.r,'Back to arguing',show)});
+  $$('.opts .go[data-i]').forEach(b=>b.onclick=()=>{const q=opts[+b.dataset.i];
    if(q.x){if(q.do)q.do();return end(q.r,{fee:0,star:false,head:'Settled',...q.x})}
    m+=2;line=q.r;opts=opts.filter(z=>z!==q);S.no();
    if(m>=5){m=5;const p=Math.max(...opts.concat(q).map(z=>z.x&&z.x.fee||0),q.cost||0);return end(line,{fee:p,star:true,head:'You lost the argument'})}show()})};
@@ -415,17 +426,17 @@ function pickup(){
  const own=o.items.find(i=>i.twin),got=o.bag.find(i=>i.twin),fix=()=>{D.swap=false;const g=other.bag.find(i=>i.twin&&i.o===o.id);o.bag[o.bag.indexOf(got)]=own;other.bag[other.bag.indexOf(g)]=got},keepIt=()=>{o.bag[o.bag.indexOf(got)]=own};
  if(D.swap&&o.who==='Bill')return argue(o,'There is a stain on my favorite sweatshirt. I want a new one. It costs $29.',[
   other.done?{t:"That is Joe Bob's sweatshirt. He left with yours.",r:'Then go get it. I will wait.',x:{fee:10,head:'You sent a cab after Joe Bob'},do:keepIt}:{t:"That is Joe Bob's sweatshirt. Yours is still in the back.",r:'Oh. This one is mine. Joe Bob is a mess.',x:{head:'Sweatshirts switched back'},do:fix},
-  no('It came in like that.','It did not. You took a picture of it.',29),no('Stains add character.','I have enough character.',29),
-  {...pay(29,'Here is $29. Enjoy your fancy new sweatshirt. Now I can stop keeping track of stains.'),do:keepIt}],done);
+  {...no('It came in like that.','It did not. You took a picture of it.',29),dead:1},no('Stains add character.','I have enough character.',29),
+  {...pay(29,'Here is $29. Enjoy your fancy new sweatshirt. Now I can stop keeping track of stains.'),do:keepIt}],done,{i:own,r:'See? No stain when I dropped it off. So what is this?'});
  if(D.swap&&o.who==='Joe Bob'){if(other.done){keepIt();return ask(person(o,'good'),'Joe Bob is thrilled','"You got the stain out! I have been trying since high school." That is Bill\'s old sweatshirt. Nobody says a word.',[['Take the $3 tip',()=>{G.cash+=3;S.coin()}]],()=>done())}
   return ask(person(o,'good'),'Joe Bob is thrilled','"You got the stain out! I have been trying since high school. Here is $3."',[['Take the $3',()=>{G.cash+=3;S.coin();keepIt()}],["Hold on. That one is Bill's. Yours has the stain.",()=>{fix();return['Switched back','"Aw. There it is. Hello, old friend."']}]],()=>done())}
  const gone=o.items.find(i=>!o.bag.includes(i)&&i.t!=='coins'),pk=o.bag.find(i=>i.o===o.id&&i.pinked);
  const lost=(i,real)=>argue(o,`Where ${many(i)?'are':'is'} my ${name(i)}? You owe me $${cost(i)}.`,[
-  real?no('Look at the ticket. You never brought one.',o.list?'It is right here on your own list.':'It is right there in the photo. Right there.',cost(i)):{t:'Look at the ticket. You never brought one.',r:'Huh. It must be at the other cleaner.',x:{head:'The ticket saved you'}},
-  no('Are you wearing it right now?','I would know. I checked.',cost(i)),pay(cost(i),`Sorry about that. Here is $${cost(i)}.`)],done);
+  real?{...no('You never brought one.','I did. You wrote me a ticket for it.',cost(i)),dead:1}:{t:'You never brought one.',r:'Huh. It must be at the other cleaner.',x:{head:'You remembered'}},
+  no('Are you wearing it right now?','I would know. I checked.',cost(i)),pay(cost(i),`Sorry about that. Here is $${cost(i)}.`)],done,real?{i,r:`See? Right there. So where ${many(i)?'are they':'is it'}?`}:{win:1,r:'Huh. Not in there. It must be at the other cleaner.'});
  if(gone)return lost(gone,true);
- if(pk)return argue(o,`My ${name(pk)} came back pink. You owe me $${cost(pk)}.`,[no('That is called salmon.','Salmon is a fish.',cost(pk)),no('It came in like that.','The ticket says white. I can read.',cost(pk)),pay(cost(pk),`Something red got in there. Here is $${cost(pk)}.`)],done);
- if(o.who==='Joe Bob'&&got===own&&chance(.45))return argue(o,'There is a stain on my sweatshirt. You did that. I want $29.',[{t:'It came in with that stain. It is on your ticket.',r:'Fine. That is my stain. I had to ask.',x:{head:'The ticket saved you'}},no("That is Bill's sweatshirt.",'It has my name in it. I am looking at my name.',29),pay(29,'Here is $29. Enjoy your fancy new sweatshirt.')],done);
+ if(pk)return argue(o,`My ${name(pk)} came back pink. You owe me $${cost(pk)}.`,[no('That is called salmon.','Salmon is a fish.',cost(pk)),{...no('It came in like that.','The ticket says white. I can read.',cost(pk)),dead:1},pay(cost(pk),`Something red got in there. Here is $${cost(pk)}.`)],done,{i:pk,r:'See? White. Now look at what you gave me.'});
+ if(o.who==='Joe Bob'&&got===own&&chance(.45))return argue(o,'There is a stain on my sweatshirt. You did that. I want $29.',[{t:'It came in with that stain.',r:'Fine. That is my stain. I had to ask.',x:{head:'You remembered'}},no("That is Bill's sweatshirt.",'It has my name in it. I am looking at my name.',29),pay(29,'Here is $29. Enjoy your fancy new sweatshirt.')],done,{win:1,i:own,r:'Fine. There it is. I had to ask.'});
  if(d>2&&!o.who&&!o.bag.some(i=>i.o!==o.id)&&chance(.16)){const t=pick(Object.keys(T).filter(t=>t!=='sweat'&&!o.items.some(i=>i.t===t)));if(t)return lost({t,c:pick(COLS),p:'plain'},false)}
  done()}
 
@@ -445,8 +456,8 @@ function settle(o,x){
  const old=G.stars;G.stars=Math.max(0,Math.min(5,G.stars+(perfect?(x.fee?0:1):-1)));G.cash+=sum;D.earned+=sum;if(perfect)D.happy++;
  const cell=(i,c,t,n)=>`<div class="k ${c}" style="animation-delay:${n*.07}s" title="${name(i)}">${draw(i)}${i.fill?`<div style="position:absolute;inset:5px;transform:translateX(26%)">${draw({t:'socks',...i.fill,half:true})}</div>`:''}<em>${t}</em></div>`;let n=0;
  screen(`<div class="who"><div class="body">${person(o,perfect?'good':'bad')}</div><div class="say">${say}</div></div><div class="res"><div class="its">${fine.map(i=>cell(i,'','OK',n++)).join('')}${pk.map(i=>cell(i,'no','Pink',n++)).join('')}${wrong.map(i=>cell(i,'no','Not mine',n++)).join('')}${gone.map(i=>cell(i,'gone','Missing',n++)).join('')}</div>
- <div class="rows">${rows.map(r=>`<div><span>${r[0]}</span><span>${minus(r[1])}</span></div>`).join('')}<div class="t"><span>Total</span><span>${minus(sum)}</span></div><p class="note">${perfect?(x.fee?'No star lost, no star earned.':old<5?'You earned a star back.':'Five star service.'):'You lost a star.'}</p></div></div><div class="foot"><button class="go" id="a">${G.stars===0?'Oh no':D.at<D.orders.length-1?'Next pickup':'Close up for the day'}</button></div>`);
- perfect?S.cash():S.bad();
+ <div class="rows">${rows.map(r=>`<div><span>${r[0]}</span><span>${minus(r[1])}</span></div>`).join('')}<div class="t"><span>Total</span><span>${minus(sum)}</span></div><p class="note">${perfect?(x.fee?'No star lost, no star earned.':old<5?'You earned a star back.':'Five star service.'):'You lost a star.'}</p></div></div><div class="foot">${perfect?'':`<button class="go alt" id="pp">See the ${o.list?'list':'photo'}</button>`}<button class="go" id="a">${G.stars===0?'Oh no':D.at<D.orders.length-1?'Next pickup':'Close up for the day'}</button></div>`);
+ perfect?S.cash():S.bad();tap('#pp',()=>proof(o,gone.find(i=>i.t!=='coins')||pk[0]||null,'','Put it away'));
  tap('#a',()=>{if(G.stars===0)return closed();D.at++;pickup()})}
 
 const UP=[
